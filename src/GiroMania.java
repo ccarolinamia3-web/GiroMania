@@ -147,6 +147,7 @@ public class GiroMania implements Jogo {
     public ArrayList<Jogador> iniciarJogo() {
 
         Scanner scanner = new Scanner(System.in);
+        Jogador.personagensEscolhidos.clear();
 
         for (int i = 0; i < jogadores.size(); i++) {
 
@@ -170,7 +171,7 @@ public class GiroMania implements Jogo {
 
                             "__________________________________________________________________________________________\n");
 
-                    int escolha = Integer.parseInt(scanner.nextLine());
+                    int escolha = Integer.parseInt(scanner.nextLine().trim());
 
                     personagemValido = jogadorAtual.setPersonagem(escolha);
 
@@ -191,6 +192,8 @@ public class GiroMania implements Jogo {
                             novoPersonagem = new Sabotador(jogadorAtual.nome);
 
                         }
+
+                        novoPersonagem.idPersonagem = escolha;
 
                         jogadores.set(i, novoPersonagem);
 
@@ -458,7 +461,7 @@ public class GiroMania implements Jogo {
 
             } else if (jogador instanceof Sabotador && jogador.habilidadeDisponivel) {
 
-                System.out.println("Deseja usar a habilidade de Sabotador para bloquear o adversario nesta rodada? (s/n)");
+                System.out.println("Deseja usar a habilidade de Sabotador para bloquear a habilidade do adversario nesta rodada? (s/n)");
 
                 if ("s".equalsIgnoreCase(scanner.nextLine().trim())) {
 
@@ -468,7 +471,7 @@ public class GiroMania implements Jogo {
 
                         if (outro != jogador) {
 
-                            outro.bloqueadoNoTurno = true;
+                            outro.habilidadeDisponivel = false;
 
                         }
 
@@ -861,14 +864,17 @@ public class GiroMania implements Jogo {
         }
 
     }
+
     public ArrayList<Jogador> getJogadores() {
 
         return jogadores;
+
     }
 
     public boolean isRodadaEncerrada() {
 
         return rodadaEncerrada;
+
     }
 
 }

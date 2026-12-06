@@ -10,7 +10,7 @@ public class Main {
         ArrayList<Jogador> jogadores = jogo.getJogadores();
 
         int numJogadores = 2;
-        System.out.println("=== BEM-VINDO AO GIROMANIA (2 JOGADORES) ===");
+        System.out.println("********BEM-VINDO AO GIROMANIA******");
 
         for (int i = 1; i <= numJogadores; i++) {
             System.out.print("Digite o nome do jogador " + i + ": ");
