@@ -1,13 +1,80 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-void main() {
-    //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-    // to see how IntelliJ IDEA suggests fixing it.
-    IO.println(String.format("Hello and welcome!"));
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
 
-    for (int i = 1; i <= 5; i++) {
-        //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-        // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-        IO.println("i = " + i);
+public class Main {
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        GiroMania jogo = new GiroMania();
+        ArrayList<Jogador> jogadores = jogo.getJogadores();
+
+        int numJogadores = 2;
+        System.out.println("=== BEM-VINDO AO GIROMANIA (2 JOGADORES) ===");
+
+        for (int i = 1; i <= numJogadores; i++) {
+            System.out.print("Digite o nome do jogador " + i + ": ");
+            String nome = scanner.nextLine().trim();
+            if (nome.isEmpty()) {
+                nome = "Jogador " + i;
+            }
+            jogadores.add(new Detetive(nome));
+        }
+
+        jogo.iniciarJogo();
+
+        int indiceTurno = 0;
+        while (!jogo.jogoAcabou()) {
+            jogo.iniciarRodada();
+
+            while (!jogo.isRodadaEncerrada() && !jogadores.isEmpty()) {
+                Jogador jogadorAtual = jogadores.get(indiceTurno % jogadores.size());
+                jogo.jogarTurno(jogadorAtual);
+                indiceTurno++;
+            }
+
+            jogo.encerrarRodada();
+        }
+
+        jogo.pontuacao();
+        exibirResultadoFinal(jogadores);
+
+        Ranking ranking = new Ranking();
+        ranking.salvarPontuacao(jogadores);
+        ranking.exibirRanking();
+    }
+
+    private static void exibirResultadoFinal(List<Jogador> jogadores) {
+        if (jogadores == null || jogadores.isEmpty()) {
+            return;
+        }
+
+        int maiorPontuacao = jogadores.get(0).getMoedas();
+        for (Jogador jogador : jogadores) {
+            if (jogador.getMoedas() > maiorPontuacao) {
+                maiorPontuacao = jogador.getMoedas();
+            }
+        }
+
+        List<Jogador> vencedores = new ArrayList<>();
+        for (Jogador jogador : jogadores) {
+            if (jogador.getMoedas() == maiorPontuacao) {
+                vencedores.add(jogador);
+            }
+        }
+
+        System.out.println("\n=== FIM DE JOGO ===");
+        if (vencedores.size() > 1) {
+            System.out.print("Empate com " + maiorPontuacao + " moedas entre: ");
+            for (int i = 0; i < vencedores.size(); i++) {
+                System.out.print(vencedores.get(i).nome);
+                if (i < vencedores.size() - 1) {
+                    System.out.print(", ");
+                }
+            }
+            System.out.println("!");
+        } else {
+            System.out.println("Vencedor(a): " + vencedores.get(0).nome + " com " + maiorPontuacao + " moedas!");
+        }
     }
 }
