@@ -12,6 +12,8 @@ public class GiroMania implements Jogo {
 
     private boolean eventoSurpresaAtivo;
 
+    private boolean rodadaEncerrada;
+
     private List<String> bancoPalavras;
 
     private List<String> opcoesRoleta;
@@ -39,6 +41,8 @@ public class GiroMania implements Jogo {
         this.rodadaAtual = 1;
 
         this.eventoSurpresaAtivo = false;
+
+        this.rodadaEncerrada = false;
 
         this.random = new Random();
 
@@ -146,6 +150,8 @@ public class GiroMania implements Jogo {
 
         for (Jogador jogador : jogadores) {
 
+            System.out.println(jogador.contarHistoria());
+
             boolean personagemValido = false;
 
             while (!personagemValido) {
@@ -182,11 +188,205 @@ public class GiroMania implements Jogo {
 
     }
 
+    public void iniciarRodada() {
+
+        this.rodadaEncerrada = false;
+
+        sortearPalavraSecreta();
+
+        sortearLetraPremiada();
+
+        verificarEventoSurpresa();
+
+    }
+
+    public void encerrarRodada() {
+
+        restaurarPontuacaoTemporaria();
+
+        this.eventoSurpresaAtivo = false;
+
+        this.rodadaAtual++;
+
+    }
+
+    public String formatarPainelPalavra() {
+
+        if (palavraSecreta == null || palavraSecreta.isEmpty()) {
+
+            return "";
+
+        }
+
+        StringBuilder painel = new StringBuilder();
+
+        for (int i = 0; i < palavraSecreta.length(); i++) {
+
+            char atual = Character.toUpperCase(palavraSecreta.charAt(i));
+
+            if (!Character.isLetter(atual)) {
+
+                painel.append(atual);
+
+            } else if (letrasReveladas.contains(atual)) {
+
+                painel.append(atual);
+
+            } else {
+
+                painel.append('_');
+
+            }
+
+            if (i < palavraSecreta.length() - 1) {
+
+                painel.append(' ');
+
+            }
+
+        }
+
+        return painel.toString();
+
+    }
+
+    public boolean palavraCompletaDescoberta() {
+
+        if (palavraSecreta == null || palavraSecreta.isEmpty()) {
+
+            return false;
+
+        }
+
+        for (int i = 0; i < palavraSecreta.length(); i++) {
+
+            char atual = Character.toUpperCase(palavraSecreta.charAt(i));
+
+            if (Character.isLetter(atual) && !letrasReveladas.contains(atual)) {
+
+                return false;
+
+            }
+
+        }
+
+        return true;
+
+    }
+
+    public void revelarLetraOcultaAutomatica() {
+
+        if (palavraSecreta == null || palavraSecreta.isEmpty()) {
+
+            return;
+
+        }
+
+        List<Character> ocultas = new ArrayList<>();
+
+        for (int i = 0; i < palavraSecreta.length(); i++) {
+
+            char atual = Character.toUpperCase(palavraSecreta.charAt(i));
+
+            if (Character.isLetter(atual) && !letrasReveladas.contains(atual) && !ocultas.contains(atual)) {
+
+                ocultas.add(atual);
+
+            }
+
+        }
+
+        if (!ocultas.isEmpty()) {
+
+            char escolhida = ocultas.get(random.nextInt(ocultas.size()));
+
+            letrasReveladas.add(escolhida);
+
+            letrasTentadas.add(escolhida);
+
+            System.out.println("Detetive revelou a letra oculta: " + escolhida);
+
+            if (palavraCompletaDescoberta()) {
+
+                this.rodadaEncerrada = true;
+
+            }
+
+        }
+
+    }
+
+    private int processarLetraEscolhida(Jogador jogador, char letra, int valorBaseRoleta) {
+
+        char letraMaiuscula = Character.toUpperCase(letra);
+
+        if (letrasTentadas.contains(letraMaiuscula)) {
+
+            System.out.println("A letra '" + letraMaiuscula + "' ja foi tentada! Voce perde a vez.");
+
+            return 0;
+
+        }
+
+        letrasTentadas.add(letraMaiuscula);
+
+        int ocorrencias = 0;
+
+        for (int i = 0; i < palavraSecreta.length(); i++) {
+
+            char atual = Character.toUpperCase(palavraSecreta.charAt(i));
+
+            if (atual == letraMaiuscula) {
+
+                ocorrencias++;
+
+            }
+
+        }
+
+        if (ocorrencias == 0) {
+
+            System.out.println("A letra '" + letraMaiuscula + "' nao existe na palavra secreta! A vez passa.");
+
+            return 0;
+
+        }
+
+        letrasReveladas.add(letraMaiuscula);
+
+        int ganho = valorBaseRoleta * ocorrencias;
+
+        if (letraMaiuscula == Character.toUpperCase(this.letraPremiada)) {
+
+            ganho += 300;
+
+            System.out.println("Voce acertou a LETRA PREMIADA '" + letraMaiuscula + "' e ganhou +300 moedas extras!");
+
+        }
+
+        jogador.moedas += ganho;
+
+        System.out.println("A letra '" + letraMaiuscula + "' aparece " + ocorrencias + " vez(es)! Ganho: +" + ganho + " moedas.");
+
+        if (palavraCompletaDescoberta()) {
+
+            jogador.moedas += 1000;
+
+            this.rodadaEncerrada = true;
+
+            System.out.println("Palavra descoberta por " + jogador.nome + "! Bonus de +1000 moedas e fim da rodada!");
+
+        }
+
+        return ocorrencias;
+
+    }
+
     @Override
 
     public void jogarTurno(Jogador jogador) {
 
-        if (jogador == null) {
+        if (jogador == null || rodadaEncerrada) {
 
             return;
 
@@ -202,17 +402,177 @@ public class GiroMania implements Jogo {
 
         }
 
-        System.out.println("\nRodada " + rodadaAtual + "/" + totalRodadas + " - Vez de " + jogador.nome);
+        Scanner scanner = new Scanner(System.in);
 
-        String resultadoRoleta = girarRoleta();
+        boolean continuarNoTurno = true;
 
-        System.out.println("Resultado da roleta: " + resultadoRoleta);
+        while (continuarNoTurno && !rodadaEncerrada) {
 
-        jogador.pensarEstrategia();
+            System.out.println("\nRodada " + rodadaAtual + "/" + totalRodadas + " - Vez de " + jogador.nome);
 
-        jogador.aplicarEstrategia();
+            System.out.println("Palavra: " + formatarPainelPalavra());
 
-        pontuacao();
+            pontuacao();
+
+            if (jogador instanceof Detetive && jogador.habilidadeDisponivel) {
+
+                System.out.println("Deseja usar a habilidade de Detetive para revelar uma letra oculta antes do palpite? (s/n)");
+
+                if ("s".equalsIgnoreCase(scanner.nextLine().trim())) {
+
+                    jogador.modificaRegra();
+
+                    revelarLetraOcultaAutomatica();
+
+                    if (rodadaEncerrada) {
+
+                        break;
+
+                    }
+
+                }
+
+            } else if (jogador instanceof Sabotador && jogador.habilidadeDisponivel) {
+
+                System.out.println("Deseja usar a habilidade de Sabotador para bloquear o adversario nesta rodada? (s/n)");
+
+                if ("s".equalsIgnoreCase(scanner.nextLine().trim())) {
+
+                    jogador.modificaRegra();
+
+                    for (Jogador outro : jogadores) {
+
+                        if (outro != jogador) {
+
+                            outro.bloqueadoNoTurno = true;
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+            String resultadoRoleta = girarRoleta();
+
+            System.out.println("Resultado da roleta: " + resultadoRoleta);
+
+            if (jogador instanceof Apostadora && jogador.habilidadeDisponivel) {
+
+                System.out.println("Deseja cancelar o resultado da roleta e girar novamente? (s/n)");
+
+                if ("s".equalsIgnoreCase(scanner.nextLine().trim())) {
+
+                    jogador.modificaRegra();
+
+                    resultadoRoleta = girarRoleta();
+
+                    System.out.println("Novo resultado da roleta: " + resultadoRoleta);
+
+                }
+
+            }
+
+            if ("Giro Bônus".equalsIgnoreCase(resultadoRoleta)) {
+
+                System.out.println("Giro Bonus! " + jogador.nome + " gira a roleta novamente.");
+
+                continue;
+
+            }
+
+            if ("Passa a Vez".equalsIgnoreCase(resultadoRoleta)) {
+
+                System.out.println("Passa a vez! O turno de " + jogador.nome + " terminou.");
+
+                break;
+
+            }
+
+            if ("Perde Metade".equalsIgnoreCase(resultadoRoleta)) {
+
+                jogador.moedas = jogador.getMoedas() / 2;
+
+                System.out.println(jogador.nome + " perdeu metade das moedas! Saldo atual: " + jogador.getMoedas());
+
+                break;
+
+            }
+
+            if ("Perde Tudo".equalsIgnoreCase(resultadoRoleta)) {
+
+                jogador.moedas = 0;
+
+                System.out.println(jogador.nome + " perdeu todas as moedas e encerrou o turno!");
+
+                break;
+
+            }
+
+            int valorBase = 0;
+
+            if ("Dobro de Moedas".equalsIgnoreCase(resultadoRoleta)) {
+
+                jogador.moedas = jogador.getMoedas() * 2;
+
+                valorBase = 200;
+
+                System.out.println("Dobro de Moedas aplicado! Saldo atual: " + jogador.getMoedas());
+
+            } else if ("Letra Premiada".equalsIgnoreCase(resultadoRoleta)) {
+
+                valorBase = 300;
+
+            } else {
+
+                try {
+
+                    valorBase = Integer.parseInt(resultadoRoleta.trim());
+
+                } catch (Exception e) {
+
+                    valorBase = 0;
+
+                }
+
+            }
+
+            jogador.pensarEstrategia();
+
+            jogador.aplicarEstrategia();
+
+            if ("PALAVRA".equalsIgnoreCase(jogador.tipoJogada)) {
+
+                boolean acertou = verificarDesafioPalavra(jogador, jogador.palpite);
+
+                if (acertou) {
+
+                    this.rodadaEncerrada = true;
+
+                }
+
+                continuarNoTurno = false;
+
+            } else if ("LETRA".equalsIgnoreCase(jogador.tipoJogada) && jogador.palpite != null && !jogador.palpite.isEmpty()) {
+
+                char letra = jogador.palpite.trim().toUpperCase().charAt(0);
+
+                int acertos = processarLetraEscolhida(jogador, letra, valorBase);
+
+                if (acertos <= 0 || rodadaEncerrada) {
+
+                    continuarNoTurno = false;
+
+                }
+
+            } else {
+
+                continuarNoTurno = false;
+
+            }
+
+        }
 
     }
 
@@ -478,5 +838,4 @@ public class GiroMania implements Jogo {
 
     }
 
-    }
-
+}
