@@ -6,6 +6,10 @@ public class GiroMania implements Jogo {
 
     private int rodadaAtual;
 
+    private int modoJogo;
+
+    private String nomeModo;
+
     private String palavraSecreta;
 
     private char letraPremiada;
@@ -35,6 +39,10 @@ public class GiroMania implements Jogo {
     private boolean trocaPontuacaoAtiva;
 
     public GiroMania() {
+
+        this.modoJogo = 1;
+
+        this.nomeModo = "Modo Rapido";
 
         this.totalRodadas = 3;
 
@@ -142,12 +150,129 @@ public class GiroMania implements Jogo {
 
     }
 
+    public void configurarModoJogo(int modo, int rodadasPersonalizadas) {
+
+        if (modo == 2) {
+
+            this.modoJogo = 2;
+
+            this.nomeModo = "Modo Classico";
+
+            this.totalRodadas = 5;
+
+        } else if (modo == 3) {
+
+            this.modoJogo = 3;
+
+            this.nomeModo = "Modo Maratona";
+
+            this.totalRodadas = 10;
+
+        } else if (modo == 4) {
+
+            this.modoJogo = 4;
+
+            this.nomeModo = "Modo Personalizado";
+
+            this.totalRodadas = rodadasPersonalizadas;
+
+        } else {
+
+            this.modoJogo = 1;
+
+            this.nomeModo = "Modo Rapido";
+
+            this.totalRodadas = 3;
+
+        }
+
+        System.out.println("Modo selecionado: " + this.nomeModo + " (" + this.totalRodadas + " rodadas/palavras).");
+
+    }
+
     @Override
 
     public ArrayList<Jogador> iniciarJogo() {
 
         Scanner scanner = new Scanner(System.in);
+
         Jogador.personagensEscolhidos.clear();
+
+        boolean modoValido = false;
+
+        while (!modoValido) {
+
+            try {
+
+                System.out.println("\nEscolha o modo de jogo:");
+
+                System.out.println("1 - Modo Rapido (3 rodadas)");
+
+                System.out.println("2 - Modo Classico (5 rodadas)");
+
+                System.out.println("3 - Modo Maratona (10 rodadas)");
+
+                System.out.println("4 - Modo Personalizado (quantidade definida pelos jogadores)");
+
+                System.out.print("Digite sua opcao: ");
+
+                int escolhaModo = Integer.parseInt(scanner.nextLine().trim());
+
+                int rodadasPersonalizadas = 3;
+
+                if (escolhaModo == 4) {
+
+                    boolean qtdValida = false;
+
+                    while (!qtdValida) {
+
+                        try {
+
+                            System.out.print("Quantas rodadas/palavras voce quer jogar? ");
+
+                            rodadasPersonalizadas = Integer.parseInt(scanner.nextLine().trim());
+
+                            if (rodadasPersonalizadas >= 1) {
+
+                                qtdValida = true;
+
+                            } else {
+
+                                System.out.println("Digite um numero maior ou igual a 1.");
+
+                            }
+
+                        } catch (NumberFormatException e) {
+
+                            System.out.println("Entrada invalida! Digite um numero inteiro.");
+
+                        }
+
+                    }
+
+                    configurarModoJogo(escolhaModo, rodadasPersonalizadas);
+
+                    modoValido = true;
+
+                } else if (escolhaModo >= 1 && escolhaModo <= 3) {
+
+                    configurarModoJogo(escolhaModo, rodadasPersonalizadas);
+
+                    modoValido = true;
+
+                } else {
+
+                    System.out.println("Modo invalido! Escolha 1, 2, 3 ou 4.");
+
+                }
+
+            } catch (NumberFormatException e) {
+
+                System.out.println("Entrada invalida! Digite apenas o numero 1, 2, 3 ou 4.");
+
+            }
+
+        }
 
         for (int i = 0; i < jogadores.size(); i++) {
 
@@ -163,11 +288,11 @@ public class GiroMania implements Jogo {
 
                     System.out.println("__________________________________________________________________________________________\n" +
 
-                            "1 - Detetive (Vantagem: revelar automaticamente uma letra oculta a cada partida).\n" +
+                            "1 - Detetive (Vantagem: revelar automaticamente uma letra oculta a cada palavra).\n" +
 
-                            "2 - Apostadora (Vantagem: pode cancelar o resultado da roleta e girá-la novamente a cada partida).\n" +
+                            "2 - Apostadora (Vantagem: pode cancelar o resultado da roleta e girá-la novamente a cada palavra).\n" +
 
-                            "3 - Sabotador (Vantagem: consegue bloquear a habilidade especial do adversário uma vez a cada partida).\n" +
+                            "3 - Sabotador (Vantagem: consegue bloquear a habilidade especial do adversário a cada palavra).\n" +
 
                             "__________________________________________________________________________________________\n");
 
@@ -218,6 +343,12 @@ public class GiroMania implements Jogo {
     public void iniciarRodada() {
 
         this.rodadaEncerrada = false;
+
+        for (Jogador jogador : jogadores) {
+
+            jogador.resetarHabilidadeRodada();
+
+        }
 
         sortearPalavraSecreta();
 
@@ -435,13 +566,13 @@ public class GiroMania implements Jogo {
 
         while (continuarNoTurno && !rodadaEncerrada) {
 
-            System.out.println("\nRodada " + rodadaAtual + "/" + totalRodadas + " - Vez de " + jogador.nome);
+            System.out.println("\nRodada " + rodadaAtual + "/" + totalRodadas + " [" + nomeModo + "] - Vez de " + jogador.nome);
 
             System.out.println("Palavra: " + formatarPainelPalavra());
 
             pontuacao();
 
-            if (jogador instanceof Detetive && jogador.habilidadeDisponivel) {
+            if (jogador instanceof Detetive && jogador.habilidadeDisponivel && !jogador.habilidadeBloqueadaNaRodada) {
 
                 System.out.println("[Detetive] " + jogador.nome + ", deseja usar a habilidade para revelar uma letra oculta antes do palpite? (s/n)");
 
@@ -459,7 +590,7 @@ public class GiroMania implements Jogo {
 
                 }
 
-            } else if (jogador instanceof Sabotador && jogador.habilidadeDisponivel) {
+            } else if (jogador instanceof Sabotador && jogador.habilidadeDisponivel && !jogador.habilidadeBloqueadaNaRodada) {
 
                 System.out.println("[Sabotador] " + jogador.nome + ", deseja usar a habilidade para bloquear a habilidade do adversario nesta rodada? (s/n)");
 
@@ -471,7 +602,7 @@ public class GiroMania implements Jogo {
 
                         if (outro != jogador) {
 
-                            outro.habilidadeDisponivel = false;
+                            outro.habilidadeBloqueadaNaRodada = true;
 
                         }
 
@@ -485,7 +616,7 @@ public class GiroMania implements Jogo {
 
             System.out.println("Resultado da roleta para " + jogador.nome + ": " + resultadoRoleta);
 
-            if (jogador instanceof Apostadora && jogador.habilidadeDisponivel) {
+            if (jogador instanceof Apostadora && jogador.habilidadeDisponivel && !jogador.habilidadeBloqueadaNaRodada) {
 
                 System.out.println("[Apostadora] " + jogador.nome + ", deseja cancelar o resultado '" + resultadoRoleta + "' e girar a roleta novamente? (s/n)");
 

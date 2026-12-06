@@ -2,11 +2,20 @@ public final class Sabotador extends Jogador {
 
     private boolean habilidadeBloqueio;
 
-    public Sabotador(String nome) {
+    public Sabotador(String nome){
 
         super(nome);
 
         this.idPersonagem = 3;
+
+        this.habilidadeBloqueio = false;
+    }
+
+    @Override
+
+    public void resetarHabilidadeRodada(){
+
+        super.resetarHabilidadeRodada();
 
         this.habilidadeBloqueio = false;
 
@@ -14,9 +23,9 @@ public final class Sabotador extends Jogador {
 
     @Override
 
-    public void modificaRegra() {
+    public void modificaRegra(){
 
-        if (bloqueadoNoTurno) {
+        if (habilidadeBloqueadaNaRodada){
 
             System.out.println("Habilidade do Sabotador bloqueada nesta rodada!");
 
@@ -24,9 +33,9 @@ public final class Sabotador extends Jogador {
 
         }
 
-        if (habilidadeBloqueio) {
+        if (habilidadeBloqueio){
 
-            System.out.println("O Sabotador ja usou o bloqueio nesta partida!");
+            System.out.println("O Sabotador ja usou o bloqueio nesta rodada!");
 
             return;
 
@@ -36,13 +45,13 @@ public final class Sabotador extends Jogador {
 
         habilidadeDisponivel = false;
 
-        System.out.println("Sabotador bloqueou a habilidade especial do adversario durante a rodada!");
+        System.out.println("Sabotador bloqueou a habilidade especial do adversario durante esta rodada!");
 
     }
 
     @Override
 
-    public void aplicarEstrategia() {
+    public void aplicarEstrategia(){
 
         if (bloqueadoNoTurno || tipoJogada == null || palpite == null) {
 
@@ -50,19 +59,20 @@ public final class Sabotador extends Jogador {
 
         }
 
-        if ("LETRA".equals(tipoJogada)) {
+        if ("LETRA".equals(tipoJogada)){
 
             char letra = palpite.charAt(0);
 
             System.out.println(nome + " (Sabotador) aplicou o palpite de letra: " + letra);
 
-        } else if ("PALAVRA".equals(tipoJogada)) {
-
-            System.out.println(nome + " (Sabotador) tentou a palavra: " + palpite);
-
         }
 
+        else if ("PALAVRA".equals(tipoJogada)){
+
+            System.out.println(nome + " (Sabotador) tentou a palavra: " + palpite);
+        }
     }
+
 
     @Override
 
@@ -84,12 +94,11 @@ public final class Sabotador extends Jogador {
 
                 "Regra modificada / Habilidade Especial: Bloqueio de Habilidade\n" +
 
-                "Uma vez por partida, na sua vez de jogar, consegue bloquear " +
+                "A cada palavra (rodada), na sua vez de jogar, consegue bloquear " +
 
                 "a habilidade especial do adversário durante a rodada.\n" +
 
                 "=================================\n";
-
     }
 
 }

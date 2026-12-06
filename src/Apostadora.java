@@ -2,7 +2,7 @@ public final class Apostadora extends Jogador {
 
     private boolean habilidadeRegiro;
 
-    public Apostadora(String nome) {
+    public Apostadora(String nome){
 
         super(nome);
 
@@ -14,19 +14,29 @@ public final class Apostadora extends Jogador {
 
     @Override
 
-    public void modificaRegra() {
+    public void resetarHabilidadeRodada(){
 
-        if (bloqueadoNoTurno) {
+
+        super.resetarHabilidadeRodada();
+
+        this.habilidadeRegiro = false;
+    }
+
+
+    @Override
+
+    public void modificaRegra(){
+
+        if (habilidadeBloqueadaNaRodada){
 
             System.out.println("Habilidade da Apostadora bloqueada nesta rodada!");
 
             return;
-
         }
 
-        if (habilidadeRegiro) {
+        if (habilidadeRegiro){
 
-            System.out.println("A Apostadora ja usou o novo giro nesta partida!");
+            System.out.println("A Apostadora ja usou o novo giro nesta rodada!");
 
             return;
 
@@ -42,7 +52,7 @@ public final class Apostadora extends Jogador {
 
     @Override
 
-    public void aplicarEstrategia() {
+    public void aplicarEstrategia(){
 
         if (bloqueadoNoTurno || tipoJogada == null || palpite == null) {
 
@@ -50,13 +60,17 @@ public final class Apostadora extends Jogador {
 
         }
 
-        if ("LETRA".equals(tipoJogada)) {
+        if ("LETRA".equals(tipoJogada)){
 
             char letra = palpite.charAt(0);
 
+
             System.out.println(nome + " (Apostadora) aplicou o palpite de letra: " + letra);
 
-        } else if ("PALAVRA".equals(tipoJogada)) {
+        }
+
+        else if ("PALAVRA".equals(tipoJogada)){
+
 
             System.out.println(nome + " (Apostadora) tentou a palavra: " + palpite);
 
@@ -66,7 +80,7 @@ public final class Apostadora extends Jogador {
 
     @Override
 
-    public String contarHistoria() {
+    public String contarHistoria(){
 
         return "\n========== APOSTADORA ==========\n" +
 
@@ -84,7 +98,7 @@ public final class Apostadora extends Jogador {
 
                 "Regra modificada / Habilidade Especial: Novo Giro\n" +
 
-                "Uma vez por partida, após visualizar o resultado da roleta, " +
+                "A cada palavra (rodada), após visualizar o resultado da roleta, " +
 
                 "pode cancelar o resultado obtido e girá-la novamente, tendo " +
 
