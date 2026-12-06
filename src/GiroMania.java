@@ -443,7 +443,7 @@ public class GiroMania implements Jogo {
 
             if (jogador instanceof Detetive && jogador.habilidadeDisponivel) {
 
-                System.out.println("Deseja usar a habilidade de Detetive para revelar uma letra oculta antes do palpite? (s/n)");
+                System.out.println("[Detetive] " + jogador.nome + ", deseja usar a habilidade para revelar uma letra oculta antes do palpite? (s/n)");
 
                 if ("s".equalsIgnoreCase(scanner.nextLine().trim())) {
 
@@ -461,7 +461,7 @@ public class GiroMania implements Jogo {
 
             } else if (jogador instanceof Sabotador && jogador.habilidadeDisponivel) {
 
-                System.out.println("Deseja usar a habilidade de Sabotador para bloquear a habilidade do adversario nesta rodada? (s/n)");
+                System.out.println("[Sabotador] " + jogador.nome + ", deseja usar a habilidade para bloquear a habilidade do adversario nesta rodada? (s/n)");
 
                 if ("s".equalsIgnoreCase(scanner.nextLine().trim())) {
 
@@ -483,11 +483,11 @@ public class GiroMania implements Jogo {
 
             String resultadoRoleta = girarRoleta();
 
-            System.out.println("Resultado da roleta: " + resultadoRoleta);
+            System.out.println("Resultado da roleta para " + jogador.nome + ": " + resultadoRoleta);
 
             if (jogador instanceof Apostadora && jogador.habilidadeDisponivel) {
 
-                System.out.println("Deseja cancelar o resultado da roleta e girar novamente? (s/n)");
+                System.out.println("[Apostadora] " + jogador.nome + ", deseja cancelar o resultado '" + resultadoRoleta + "' e girar a roleta novamente? (s/n)");
 
                 if ("s".equalsIgnoreCase(scanner.nextLine().trim())) {
 
@@ -495,7 +495,7 @@ public class GiroMania implements Jogo {
 
                     resultadoRoleta = girarRoleta();
 
-                    System.out.println("Novo resultado da roleta: " + resultadoRoleta);
+                    System.out.println("Novo resultado da roleta para " + jogador.nome + ": " + resultadoRoleta);
 
                 }
 
