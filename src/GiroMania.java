@@ -837,5 +837,12 @@ public class GiroMania implements Jogo {
         }
 
     }
+    public ArrayList<Jogador> getJogadores() {
+        return jogadores;
+    }
+
+    public boolean isRodadaEncerrada() {
+        return rodadaEncerrada;
+    }
 
 }
