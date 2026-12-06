@@ -148,9 +148,9 @@ public class GiroMania implements Jogo {
 
         Scanner scanner = new Scanner(System.in);
 
-        for (Jogador jogador : jogadores) {
+        for (int i = 0; i < jogadores.size(); i++) {
 
-            System.out.println(jogador.contarHistoria());
+            Jogador jogadorAtual = jogadores.get(i);
 
             boolean personagemValido = false;
 
@@ -158,7 +158,7 @@ public class GiroMania implements Jogo {
 
                 try {
 
-                    System.out.println("\nEscolha o personagem para " + jogador.nome + ":");
+                    System.out.println("\nEscolha o personagem para " + jogadorAtual.nome + ":");
 
                     System.out.println("__________________________________________________________________________________________\n" +
 
@@ -172,11 +172,35 @@ public class GiroMania implements Jogo {
 
                     int escolha = Integer.parseInt(scanner.nextLine());
 
-                    personagemValido = jogador.setPersonagem(escolha);
+                    personagemValido = jogadorAtual.setPersonagem(escolha);
+
+                    if (personagemValido) {
+
+                        Jogador novoPersonagem;
+
+                        if (escolha == 1) {
+
+                            novoPersonagem = new Detetive(jogadorAtual.nome);
+
+                        } else if (escolha == 2) {
+
+                            novoPersonagem = new Apostadora(jogadorAtual.nome);
+
+                        } else {
+
+                            novoPersonagem = new Sabotador(jogadorAtual.nome);
+
+                        }
+
+                        jogadores.set(i, novoPersonagem);
+
+                        System.out.println(novoPersonagem.contarHistoria());
+
+                    }
 
                 } catch (Exception e) {
 
-                    System.out.println("Escolha invalida! Escolha ente as opçãoes 1, 2 ou 3.");
+                    System.out.println("Escolha invalida! Escolha entre as opcoes 1, 2 ou 3.");
 
                 }
 
@@ -838,10 +862,12 @@ public class GiroMania implements Jogo {
 
     }
     public ArrayList<Jogador> getJogadores() {
+
         return jogadores;
     }
 
     public boolean isRodadaEncerrada() {
+
         return rodadaEncerrada;
     }
 
