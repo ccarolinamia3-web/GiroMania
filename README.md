@@ -5,6 +5,8 @@
 #### Disciplina: Técnicas de Programação
 #### Aluna:  Ana Carolina C. B. Alves
 
+
+
 ### GiroMania
 
 **GiroMania** é um jogo multiplayer de console desenvolvido em Java, inspirado no programa *Roda a Roda*. O jogo permite que dois jogadores se enfrentem em uma disputa por turnos, girando a roleta para acumular moedas, adivinhando letras ou arriscando a palavra secreta completa, enquanto lidam com letras premiadas, eventos surpresa e habilidades especiais.
