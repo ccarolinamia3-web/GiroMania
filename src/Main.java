@@ -14,7 +14,7 @@ public class Main {
 
         ArrayList<Jogador> jogadores = jogo.getJogadores();
 
-        int numJogadores = 2;
+        int numJogadores = 2;   //
 
         System.out.println("******** BEM-VINDO AO GIROMANIA ******");
 
