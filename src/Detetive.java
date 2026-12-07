@@ -9,7 +9,7 @@ public final class Detetive extends Jogador {
     }
 
     @Override
-    public void resetarHabilidadeRodada() {
+    public void resetarHabilidadeRodada(){
         super.resetarHabilidadeRodada();
         this.habilidadeRevelacao = false;
     }

@@ -1,2 +1,6 @@
 camila;1150
 paulo;4600
+Fabiana;1700
+Rodrigo;8700
+THALITA;1000
+LARISSA;0

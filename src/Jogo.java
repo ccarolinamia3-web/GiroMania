@@ -8,10 +8,4 @@ public interface Jogo {
 
     boolean jogoAcabou();
 
-    static int criarNumeroAleatorio() {
-
-        return 0;
-
-    }
-
-}
+ }

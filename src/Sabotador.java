@@ -1,4 +1,4 @@
-public final class Sabotador extends Jogador {
+public final class Sabotador extends Jogador{
 
     private boolean habilidadeBloqueio;
 

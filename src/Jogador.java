@@ -4,7 +4,7 @@ import java.util.Scanner;
 
 import java.util.Set;
 
-public abstract class Jogador {
+public abstract class Jogador{
 
     protected String nome;
 
